@@ -9,22 +9,30 @@ namespace BattlegroundHelper.Core.Meta
     public sealed class StaticMetaProvider : IMetaProvider
     {
         private readonly Dictionary<string, HeroMeta> _heroes;
-        private readonly HeroMeta _defaultHero = new HeroMeta
-        {
-            Name = "Unknown",
-            Tier = "C",
-            AveragePlacement = 4.5,
-            Top4Rate = 0.5,
-            Plan = "Use standard tempo rules until more specific hero data is available."
-        };
 
         public StaticMetaProvider(MetaDocument document)
         {
             if (document == null)
                 throw new ArgumentNullException(nameof(document));
 
-            Patch = document.Patch;
-            _heroes = document.Heroes.ToDictionary(h => h.Name, StringComparer.OrdinalIgnoreCase);
+            Patch = document.Patch ?? "";
+            _heroes = new Dictionary<string, HeroMeta>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var hero in document.Heroes ?? Enumerable.Empty<HeroMeta>())
+            {
+                if (hero == null)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(hero.Name))
+                    throw new InvalidOperationException("Meta document contains a blank hero name.");
+
+                hero.Directions = hero.Directions ?? new List<string>();
+
+                if (_heroes.ContainsKey(hero.Name))
+                    throw new InvalidOperationException($"Duplicate hero name in meta document: {hero.Name}");
+
+                _heroes.Add(hero.Name, hero);
+            }
         }
 
         public string Patch { get; }
@@ -32,9 +40,21 @@ namespace BattlegroundHelper.Core.Meta
         public HeroMeta GetHero(string heroName)
         {
             if (string.IsNullOrWhiteSpace(heroName))
-                return _defaultHero;
+                return CreateDefaultHero();
 
-            return _heroes.TryGetValue(heroName, out var hero) ? hero : _defaultHero;
+            return _heroes.TryGetValue(heroName, out var hero) ? hero : CreateDefaultHero();
+        }
+
+        private static HeroMeta CreateDefaultHero()
+        {
+            return new HeroMeta
+            {
+                Name = "Unknown",
+                Tier = "C",
+                AveragePlacement = 4.5,
+                Top4Rate = 0.5,
+                Plan = "Use standard tempo rules until more specific hero data is available."
+            };
         }
 
         public static StaticMetaProvider FromJson(string json)
