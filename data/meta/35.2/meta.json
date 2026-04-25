@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "patch": "35.2",
+  "heroes": [
+    {
+      "name": "Genn, Worgen King",
+      "tier": "S",
+      "averagePlacement": 3.6,
+      "top4Rate": 0.67,
+      "directions": ["Flexible Tempo", "Hero Power Value"],
+      "plan": "Prioritize stable economy and hero-power value because Genn has strong general tempo."
+    },
+    {
+      "name": "Millificent Manastorm",
+      "tier": "A",
+      "averagePlacement": 3.8,
+      "top4Rate": 0.65,
+      "directions": ["Mech", "Tempo"],
+      "plan": "Lean toward Mech shops and preserve tempo while looking for scaling pieces."
+    },
+    {
+      "name": "Chenvaala",
+      "tier": "A",
+      "averagePlacement": 3.9,
+      "top4Rate": 0.64,
+      "directions": ["Elemental", "Economy"],
+      "plan": "Favor Elemental shops and level aggressively when the hero power discounts upgrades."
+    },
+    {
+      "name": "Mister Clocksworth",
+      "tier": "B",
+      "averagePlacement": 4.3,
+      "top4Rate": 0.54,
+      "directions": ["Upgrade Synergy", "Tempo"],
+      "plan": "Look for boards that benefit from upgrade acceleration and avoid weak greedy turns."
+    }
+  ]
+}
