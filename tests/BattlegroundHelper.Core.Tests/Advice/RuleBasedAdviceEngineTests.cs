@@ -126,5 +126,70 @@ namespace BattlegroundHelper.Core.Tests.Advice
             Assert.Equal(AdviceAction.Freeze, response.Recommendation.Action);
             Assert.Contains("Sellemental", response.Recommendation.Reason);
         }
+
+        [Fact]
+        public void Recruit_NullCollectionsDoesNotThrowAndHolds()
+        {
+            var engine = CreateEngine();
+            var request = new AdviceRequest
+            {
+                Snapshot = new GameSnapshot
+                {
+                    Phase = GamePhase.Recruit,
+                    Hero = "Chenvaala",
+                    Board = null!,
+                    Shop = null!,
+                    TripleCandidates = null!
+                }
+            };
+
+            var response = engine.GetAdvice(request);
+
+            Assert.Equal(AdviceAction.Hold, response.Recommendation.Action);
+        }
+
+        [Fact]
+        public void HeroSelect_NullOfferedHeroesReturnsFallbackPickHeroAdvice()
+        {
+            var engine = CreateEngine();
+            var request = new AdviceRequest
+            {
+                Snapshot = new GameSnapshot
+                {
+                    Phase = GamePhase.HeroSelect,
+                    OfferedHeroes = null!
+                }
+            };
+
+            var response = engine.GetAdvice(request);
+
+            Assert.Equal(AdviceAction.PickHero, response.Recommendation.Action);
+            Assert.Equal("Pick your strongest comfort hero", response.Recommendation.Title);
+            Assert.Equal("C", response.Meta.HeroTier);
+        }
+
+        [Fact]
+        public void MutatingSuggestedDirectionsDoesNotAffectLaterResponse()
+        {
+            var engine = CreateEngine();
+            var request = new AdviceRequest
+            {
+                Snapshot = new GameSnapshot
+                {
+                    Phase = GamePhase.HeroSelect,
+                    OfferedHeroes =
+                    {
+                        new HeroOption { Name = "Chenvaala" }
+                    }
+                }
+            };
+
+            var first = engine.GetAdvice(request);
+            first.Meta.SuggestedDirections.Add("Mutated");
+
+            var second = engine.GetAdvice(request);
+
+            Assert.Equal(new[] { "Elemental" }, second.Meta.SuggestedDirections);
+        }
     }
 }

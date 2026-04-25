@@ -38,7 +38,11 @@ namespace BattlegroundHelper.Core.Advice
 
         private AdviceResponse HeroPickAdvice(GameSnapshot snapshot)
         {
-            var ranked = snapshot.OfferedHeroes
+            var offeredHeroes = (snapshot.OfferedHeroes ?? Enumerable.Empty<HeroOption>())
+                .Where(h => h != null)
+                .ToList();
+
+            var ranked = offeredHeroes
                 .Select(h => _metaProvider.GetHero(h.Name))
                 .OrderBy(h => h.AveragePlacement)
                 .ThenByDescending(h => h.Top4Rate)
@@ -58,7 +62,7 @@ namespace BattlegroundHelper.Core.Advice
                 Meta = new AdviceMeta
                 {
                     HeroTier = best.Tier,
-                    SuggestedDirections = best.Directions
+                    SuggestedDirections = (best.Directions ?? Enumerable.Empty<string>()).ToList()
                 }
             };
         }
@@ -66,20 +70,29 @@ namespace BattlegroundHelper.Core.Advice
         private AdviceResponse RecruitAdvice(GameSnapshot snapshot)
         {
             var heroMeta = _metaProvider.GetHero(snapshot.Hero);
-            var boardPower = snapshot.Board.Sum(m => m.Attack + m.Health);
-            var shopValue = snapshot.Shop.Sum(s => s.Attack + s.Health + s.TavernTier);
+            var board = (snapshot.Board ?? Enumerable.Empty<MinionState>())
+                .Where(m => m != null)
+                .ToList();
+            var shop = (snapshot.Shop ?? Enumerable.Empty<ShopItem>())
+                .Where(s => s != null)
+                .ToList();
+            var tripleCandidates = (snapshot.TripleCandidates ?? Enumerable.Empty<string>())
+                .Where(candidate => !string.IsNullOrWhiteSpace(candidate))
+                .ToList();
+            var boardPower = board.Sum(m => m.Attack + m.Health);
+            var shopValue = shop.Sum(s => s.Attack + s.Health + s.TavernTier);
 
-            if (snapshot.TripleCandidates.Count > 0 && snapshot.Gold < 6 && !snapshot.IsFrozen)
+            if (tripleCandidates.Count > 0 && snapshot.Gold < 6 && !snapshot.IsFrozen)
             {
                 return Response(
                     AdviceAction.Freeze,
                     0.78,
                     "Freeze for the triple",
-                    $"You have a triple candidate: {snapshot.TripleCandidates[0]}. Preserve the shop if you cannot buy it now.",
+                    $"You have a triple candidate: {tripleCandidates[0]}. Preserve the shop if you cannot buy it now.",
                     heroMeta);
             }
 
-            if (snapshot.Turn == 1 && snapshot.Gold >= 3 && snapshot.Shop.Count > 0)
+            if (snapshot.Turn == 1 && snapshot.Gold >= 3 && shop.Count > 0)
             {
                 return Response(
                     AdviceAction.Buy,
@@ -89,7 +102,7 @@ namespace BattlegroundHelper.Core.Advice
                     heroMeta);
             }
 
-            if (snapshot.Health > 0 && snapshot.Health <= 20 && boardPower < 18 && snapshot.Shop.Count > 0)
+            if (snapshot.Health > 0 && snapshot.Health <= 20 && boardPower < 18 && shop.Count > 0)
             {
                 return Response(
                     AdviceAction.Stabilize,
@@ -113,7 +126,7 @@ namespace BattlegroundHelper.Core.Advice
                     heroMeta);
             }
 
-            if (snapshot.Gold > 1 && snapshot.Shop.Count > 0 && shopValue < 18)
+            if (snapshot.Gold > 1 && shop.Count > 0 && shopValue < 18)
             {
                 return Response(
                     AdviceAction.Roll,
@@ -123,7 +136,7 @@ namespace BattlegroundHelper.Core.Advice
                     heroMeta);
             }
 
-            if (snapshot.Shop.Count > 0)
+            if (shop.Count > 0)
             {
                 return Response(
                     AdviceAction.Buy,
@@ -168,7 +181,7 @@ namespace BattlegroundHelper.Core.Advice
                 Meta = new AdviceMeta
                 {
                     HeroTier = heroMeta.Tier,
-                    SuggestedDirections = heroMeta.Directions
+                    SuggestedDirections = (heroMeta.Directions ?? Enumerable.Empty<string>()).ToList()
                 }
             };
         }
