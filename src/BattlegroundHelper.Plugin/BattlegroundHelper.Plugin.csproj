@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>BattlegroundHelper.Plugin</AssemblyName>
+    <RootNamespace>BattlegroundHelper.Plugin</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BattlegroundHelper.Core\BattlegroundHelper.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(HDT_REFERENCE_PATH)')">
+    <Reference Include="HearthstoneDeckTracker">
+      <HintPath>$(HDT_REFERENCE_PATH)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+  </ItemGroup>
+</Project>

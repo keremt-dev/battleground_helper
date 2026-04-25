@@ -1,2 +1,13 @@
 .worktrees
 .worktrees/
+bin/
+obj/
+.vs/
+.vscode/
+TestResults/
+*.user
+*.suo
+*.nupkg
+.superpowers/
+src/BattlegroundHelper.Plugin/lib/
+local.settings.json
