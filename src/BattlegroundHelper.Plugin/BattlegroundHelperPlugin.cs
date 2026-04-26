@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using BattlegroundHelper.Core.Contracts;
 using BattlegroundHelper.Plugin.Client;
 using BattlegroundHelper.Plugin.Hdt;
+using BattlegroundHelper.Plugin.Overlay;
 using Hearthstone_Deck_Tracker.API;
 using Hearthstone_Deck_Tracker.Plugins;
 
@@ -15,6 +16,7 @@ namespace BattlegroundHelper.Plugin
         private bool _enabled;
         private readonly IAdviceClient _fallbackClient = new FallbackAdviceClient();
         private HdtDebugSnapshotWriter _debugWriter = null!;
+        private AdviceOverlayWindow _overlay = null!;
 
         public string Name => "Battleground Helper";
         public string Description => "Battlegrounds overlay, stats, and economy advice helper.";
@@ -27,6 +29,8 @@ namespace BattlegroundHelper.Plugin
         {
             _enabled = true;
             _debugWriter = new HdtDebugSnapshotWriter(System.IO.Path.Combine(PluginPaths.DataDirectory, "hdt-debug-shape.txt"));
+            _overlay = new AdviceOverlayWindow();
+            _overlay.Show();
             GameEvents.OnGameStart.Add(OnGameStart);
             GameEvents.OnGameEnd.Add(OnGameEnd);
         }
@@ -34,6 +38,8 @@ namespace BattlegroundHelper.Plugin
         public void OnUnload()
         {
             _enabled = false;
+            _overlay?.Close();
+            _overlay = null!;
             GameEvents.OnGameStart.Remove(OnGameStart);
             GameEvents.OnGameEnd.Remove(OnGameEnd);
         }
@@ -88,7 +94,8 @@ namespace BattlegroundHelper.Plugin
                 }
             };
 
-            await _fallbackClient.GetAdviceAsync(request, CancellationToken.None).ConfigureAwait(false);
+            var advice = await _fallbackClient.GetAdviceAsync(request, CancellationToken.None).ConfigureAwait(false);
+            _overlay?.Render(advice);
         }
     }
 }
